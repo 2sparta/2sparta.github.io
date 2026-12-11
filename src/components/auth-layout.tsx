@@ -28,10 +28,9 @@ export function AuthLayout({
         <BrandMark light={forest} />
         <ThemeLangPill inverted={forest} />
       </header>
-      <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center">
+      <main className="relative z-10 flex w-full flex-1 flex-col items-center justify-center">
         {children}
-      </div>
-    </div>
+      </main>    </div>
   );
 }
 

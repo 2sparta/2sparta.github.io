@@ -24,6 +24,7 @@
   --color-ink-soft: #3d5a4e;
   --color-muted: #5c7368;
   --color-terracotta: #c17a5a;
+  --color-danger: #9c3b22;
   --color-sage: #5f8a6a;
   --color-leaf-tan: #c4a574;
   --color-hairline: color-mix(in srgb, var(--color-ink) 12%, transparent);
@@ -71,6 +72,7 @@ html[data-theme="dark"] {
   --color-ink-soft: #dceee5;
   --color-muted: #c9e0d5;
   --color-terracotta: #f0a07c;
+  --color-danger: #ffbda3;
   --color-sage: #9fd7b8;
   --color-hairline: color-mix(in srgb, #f5fbf8 30%, transparent);
   --color-tile-forest: #1f6b54;
@@ -179,8 +181,14 @@ html[data-theme="dark"] {
   width: min(50vw, 640px);
   height: min(78vh, 720px);
   object-position: left center;
-  mask-image: linear-gradient(90deg, #000 40%, transparent 96%);
-  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 96%);
+  mask-image:
+    linear-gradient(90deg, #000 40%, transparent 96%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 40%, transparent 96%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
 }
 .nature-photo-right {
   right: -12%;
@@ -188,9 +196,14 @@ html[data-theme="dark"] {
   width: min(52vw, 680px);
   height: min(82vh, 760px);
   object-position: right center;
-  mask-image: linear-gradient(270deg, #000 36%, transparent 94%);
-  -webkit-mask-image: linear-gradient(270deg, #000 36%, transparent 94%);
-  transform: scaleX(-1);
+  mask-image:
+    linear-gradient(270deg, #000 36%, transparent 94%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(270deg, #000 36%, transparent 94%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
 }
 
 .app-leaf {
