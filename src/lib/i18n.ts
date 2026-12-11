@@ -3,6 +3,7 @@ export type Lang = "uk" | "en";
 export const STRINGS = {
   uk: {
     brand: "Класний простір",
+    authSubtitle: "Авторизація",
     teacherAuthTitle: "Вхід",
     studentAuthTitle: "Вхід",
     emailPlaceholder: "Електронна пошта",
@@ -412,6 +413,7 @@ export const STRINGS = {
   },
   en: {
     brand: "Class Space",
+    authSubtitle: "Authorization",
     teacherAuthTitle: "Sign in",
     studentAuthTitle: "Sign in",
     emailPlaceholder: "Email",

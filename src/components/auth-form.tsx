@@ -52,9 +52,12 @@ export function AuthForm() {
   return (
     <AuthLayout variant="cream">
       <AuthCard>
-        <h1 className="mb-5 text-center font-display text-[clamp(22px,3vw,28px)] font-extrabold tracking-tight text-ink">
+        <h1 className="mb-1 text-center font-display text-[clamp(22px,3vw,28px)] font-extrabold tracking-tight text-ink">
           {t.brand}
         </h1>
+        <p className="mb-5 text-center text-[13px] font-semibold tracking-[0.08em] uppercase text-muted">
+          {t.authSubtitle}
+        </p>
         <Field
           icon={
             <svg viewBox="0 0 24 24" fill="none" className="size-[18px]">
@@ -87,7 +90,7 @@ export function AuthForm() {
         <SecondaryButton type="button" disabled={busy} onClick={onRegister}>
           {t.registerBtn}
         </SecondaryButton>
-        {error && <p className="mt-2 text-center text-sm text-terracotta">{error}</p>}
+        {error && <p className="mt-2 text-center text-sm text-danger">{error}</p>}
         <p className="mt-3 text-center text-[12.5px] leading-relaxed text-muted">{t.roleHint}</p>
       </AuthCard>
     </AuthLayout>

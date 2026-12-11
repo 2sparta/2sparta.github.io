@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { AUTH_RESOLVE_TIMEOUT_MS, shouldAbandonSessionWait } from "@/lib/auth/sign-in-gate";
 
 /** Normalized user shape used across the app, auth on or off. */
 export type AppUser = {
@@ -56,11 +57,34 @@ export type CurrentUserState = {
  * `authEnabled` is a module-level constant fixed at load, so the guarded hook
  * call keeps a stable hook order across every render of a given component.
  */
+/**
+ * Last auth state that resolved on this page load. Route changes remount the
+ * hook often; without this cache every navigation would show «Завантаження…»
+ * again for up to `AUTH_RESOLVE_TIMEOUT_MS`.
+ */
+let resolvedSession: CurrentUserState | null = null;
+
 export function useCurrentUserState(): CurrentUserState {
-  const [state, setState] = useState<CurrentUserState>({ user: null, isPending: true });
+  const [state, setState] = useState<CurrentUserState>(
+    () => resolvedSession ?? { user: null, isPending: true },
+  );
   useEffect(() => {
-    return onAuthStateChanged(auth(), (firebaseUser) => {
-      setState({
+    if (resolvedSession) return;
+    let settled = false;
+    const startedAt = Date.now();
+    const settle = (next: CurrentUserState) => {
+      resolvedSession = next;
+      setState(next);
+    };
+    const timer = setTimeout(() => {
+      if (!shouldAbandonSessionWait(settled, Date.now() - startedAt)) return;
+      settled = true;
+      settle({ user: null, isPending: false });
+    }, AUTH_RESOLVE_TIMEOUT_MS);
+    const unsubscribe = onAuthStateChanged(auth(), (firebaseUser) => {
+      settled = true;
+      clearTimeout(timer);
+      settle({
         user: firebaseUser
           ? {
               id: firebaseUser.uid,
@@ -73,6 +97,10 @@ export function useCurrentUserState(): CurrentUserState {
         isPending: false,
       });
     });
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
   }, []);
   return state;
 }
