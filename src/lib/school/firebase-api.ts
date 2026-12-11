@@ -1855,7 +1855,8 @@ async function ensureMyChats(p: Profile) {
 export async function listChats() {
   const p = await requireProfile();
   await requireFeature(p, "chat");
-  await ensureMyChats(p);
+  // Створення авточатів — допоміжне: якщо правила не дають записати, список усе одно має відкритися.
+  await ensureMyChats(p).catch(() => {});
   const snap = await getDocs(query(collection(db(), "chats"), where("memberUids", "array-contains", p.userId)));
   const rows = snap.docs
     .map((d) => ({ id: d.id, ...d.data() }) as Bag)

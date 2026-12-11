@@ -5,15 +5,21 @@ import { getSchoolSettings } from "@/lib/school/settings-api";
 import { DEFAULT_SETTINGS, type SchoolSettings } from "@/lib/school/settings";
 import { usePrefs } from "@/lib/prefs";
 export function useSchoolSettings() {
-  const p = useMeQuery().data?.profile;
+  const me = useMeQuery();
+  const p = me.data?.profile;
+  const hasSchool = Boolean(p?.schoolId);
   const query = useQuery({
     queryKey: ["school-settings", p?.schoolId, p?.userId],
     queryFn: getSchoolSettings,
-    enabled: Boolean(p?.schoolId),
+    enabled: hasSchool,
     staleTime: 15_000,
     refetchInterval: 30_000,
   });
-  return { ...query, settings: query.data?.settings ?? DEFAULT_SETTINGS };
+  return {
+    ...query,
+    isPending: me.isPending || (hasSchool && query.isPending),
+    settings: query.data?.settings ?? DEFAULT_SETTINGS,
+  };
 }
 export function SchoolFeatureGate({
   feature,

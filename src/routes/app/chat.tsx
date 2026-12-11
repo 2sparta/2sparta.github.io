@@ -180,7 +180,8 @@ function Page() {
             ))}
           </ul>
         )}
-        {(chats.data?.chats ?? []).length === 0 && <Hint>{t.chatEmpty}</Hint>}
+        {chats.isError && <Hint>{t.chatLoadFailed}</Hint>}
+        {(chats.data?.chats ?? []).length === 0 && !chats.isError && <Hint>{t.chatEmpty}</Hint>}
         <ul className="space-y-1">
           {(chats.data?.chats ?? []).map((c) => (
             <li key={c.id}>
@@ -228,6 +229,7 @@ function Page() {
               </div>
             )}
             <div className="mb-3 flex-1 space-y-2 overflow-y-auto">
+              {msgs.isError && <Hint>{t.chatLoadFailed}</Hint>}
               {messages.map((m) => {
                 const mine = m.authorId === me.data?.profile.userId;
                 const when = sentAt(m.createdAt, locale);
@@ -311,6 +313,7 @@ function Page() {
               </PillButton>
             </form>
             {!editingId && <div className="mt-2"><PhotoAttach key={chatId} urls={photos} onChange={setPhotos} disabled={send.isPending} pasteScopeRef={composer} onBusyChange={setUploadingPhotos} /></div>}
+            {send.isError && <p className="mt-2 text-sm text-danger">{t.chatSendFailed}</p>}
           </>
         )}
       </Panel>

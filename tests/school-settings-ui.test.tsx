@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SchoolSettingsEditor } from "../src/components/school-settings-editor";
 import { HomeFeed } from "../src/components/home-feed";
 import { ContentInteractions } from "../src/components/content-interactions";
+import { SchoolFeatureGate } from "../src/components/school-settings-context";
 import { DEFAULT_SETTINGS } from "../src/lib/school/settings";
 const delay = () => new Promise((resolve) => setTimeout(resolve, 20));
 test("Teacher can preview presets and custom roles; feed and article interactions follow live settings", async () => {
@@ -120,6 +121,35 @@ test("Teacher can preview presets and custom roles; feed and article interaction
     });
     assert.equal(document.querySelector("aside"), null);
     assert.equal(document.querySelectorAll('button[aria-label="Подобається"]').length, 0);
+  } finally {
+    await act(async () => root.unmount());
+    client.clear();
+  }
+});
+
+test("feature gate does not hang for a signed-in user without a school", async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+  });
+  client.setQueryData(["me"], { profile: { role: "student", userId: "solo" } });
+  const root = createRoot(document.getElementById("root")!);
+  try {
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={client}>
+          <SchoolFeatureGate feature="chat" uk>
+            <p>Чати доступні</p>
+          </SchoolFeatureGate>
+        </QueryClientProvider>,
+      );
+      await delay();
+      await delay();
+    });
+    assert.ok(
+      !document.body.textContent!.includes("Завантаження налаштувань"),
+      "a profile without a school must not leave the gate spinning forever",
+    );
+    assert.match(document.body.textContent!, /Чати доступні/);
   } finally {
     await act(async () => root.unmount());
     client.clear();
